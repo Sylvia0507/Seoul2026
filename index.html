@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Seoul 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+body { font-family: 'Noto Sans TC', sans-serif; background-color: #F8F8FA; color: #333; -webkit-tap-highlight-color: transparent; }
+.korean-shadow { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04); }
+.ios-blur { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.88); }
+.day-tab.active { background: #000; color: #fff; }
+.modal-enter { animation: modalFadeIn 0.2s ease-out; }
+@keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.hide-scroll::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body class="pb-24">
+
+<header class="ios-blur sticky top-0 z-40 p-6 pb-4 border-b border-gray-100">
+<h1 class="text-2xl font-black tracking-tighter text-gray-900 mb-5 text-center">SEOUL 2026</h1>
+<div class="flex overflow-x-auto gap-2 pb-1 hide-scroll" id="day-tabs">
+<button onclick="switchDay(1)" class="day-tab active px-5 py-2 rounded-2xl text-xs font-bold flex-shrink-0 transition-all border border-gray-100">1/25 SUN</button>
+<button onclick="switchDay(2)" class="day-tab bg-white text-gray-400 px-5 py-2 rounded-2xl text-xs font-bold flex-shrink-0 border border-gray-100 transition-all">1/26 MON</button>
+<button onclick="switchDay(3)" class="day-tab bg-white text-gray-400 px-5 py-2 rounded-2xl text-xs font-bold flex-shrink-0 border border-gray-100 transition-all">1/27 TUE</button>
+<button onclick="switchDay(4)" class="day-tab bg-white text-gray-400 px-5 py-2 rounded-2xl text-xs font-bold flex-shrink-0 border border-gray-100 transition-all">1/28 WED</button>
+<button onclick="switchDay(5)" class="day-tab bg-white text-gray-400 px-5 py-2 rounded-2xl text-xs font-bold flex-shrink-0 border border-gray-100 transition-all">1/29 THU</button>
+<button onclick="switchDay(6)" class="day-tab bg-white text-gray-400 px-5 py-2 rounded-2xl text-xs font-bold flex-shrink-0 border border-gray-100 transition-all">1/30 FRI</button>
+</div>
+</header>
+
+<main class="p-4" id="app-content"></main>
+
+<div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/50" onclick="closeModal()">
+<div class="bg-white w-full max-w-sm rounded-[2rem] p-8 modal-enter" onclick="event.stopPropagation()">
+<h4 id="modal-title" class="text-xl font-bold mb-4 text-gray-900 border-b pb-2"></h4>
+<div id="modal-desc" class="text-gray-600 leading-relaxed text-sm whitespace-pre-wrap"></div>
+<button onclick="closeModal()" class="w-full mt-8 bg-gray-900 text-white py-4 rounded-xl font-bold">返回行程</button>
+</div>
+</div>
+
+<nav class="ios-blur fixed bottom-0 left-0 right-0 border-t border-gray-100 safe-area-bottom flex justify-center p-4 z-40">
+<button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex items-center gap-2 text-black font-black uppercase text-xs tracking-widest">
+<i class="fas fa-list-ul"></i> 行程總覽
+</button>
+</nav>
+
+<script>
+const tripData = {
+1: [
+{ title: "金浦機場", note: "19:45抵達\n先去買氣候卡/T-money卡\n金浦機場到弘大：https://www.funliday.com/posts/gimpo-airport-to-hongdae/", move: "［搭AREX普通車 約15分鐘］" },
+{ title: "弘大style民宿", link: "https://naver.me/GGCbmrVm", note: "Check in & 放行李", move: "［走路 約8分鐘］" },
+{ title: "Mega MGC咖啡 弘益大學店", link: "https://naver.me/FaO68L0m", note: "🈺 08-23\n推薦：香草拿鐵、香蕉草莓奶昔、草莓Oreo奶昔", move: "［走路 約9分鐘］" },
+{ title: "Musoe 泡菜五花肉弘大店", link: "https://naver.me/xv6lHoWf", note: "🈺 12-24\nIG連結：https://www.instagram.com/reel/DN9wkQQkrQ0/", move: "［走路 約1分鐘］" },
+{ title: "Olive Young", link: "https://naver.me/x5m5SzTs", note: "🈺 10-23", move: "［走路 約13分鐘］" },
+{ title: "弘大style民宿", link: "https://naver.me/GGCbmrVm", note: "" }
+],
+2: [
+{ move: "［走路 約11分鐘］" },
+{ title: "白種元咖啡弘大入口店", link: "https://naver.me/5ixHgDwF", note: "🈺 08-20.5\n必點：冰淇淋牛奶拿鐵+珍珠、香蕉牛奶咖啡拿鐵、焦糖瑪奇朵、馬卡龍、桃子美式、原味優格冰沙、藍莓優格冰沙", move: "［走路 約17分鐘］" },
+{ title: "弘益藥局", link: "https://naver.me/FFaXoRQT", note: "🈺 09-23.5", move: "［走路 約13分鐘］" },
+{ title: "Mippeudong延南總店", link: "https://naver.me/GGCbOCxz", note: "🈺 11-22\n鮭魚麵", move: "［走路 約4分鐘］" },
+{ title: "Chakhan皮鞋首爾延南店", link: "https://naver.me/FGE4SRHO", note: "🈺 12-22", move: "［走路 約5分鐘］" },
+{ title: "Butter&Shelter延南店", link: "https://naver.me/FgTf6eUG", note: "🈺 10-21\n伴手禮🎁", move: "［走路 約4分鐘］" },
+{ title: "Jo&Dawson", link: "https://naver.me/5kxGs7q8", note: "🈺 12-21\nCatch table先候位\n法式吐司&新奶茶", move: "［走路 13分鐘到弘益大學站➡️地鐵2號線11分鐘到乙支路入口站］" },
+{ title: "明洞", note: "從Too Cool For School開始往下逛到大創\n明洞逛街地圖：https://naver.me/5sGoc34K", move: "［地鐵4號線3分鐘到東大門歷史文化公園站➡️轉2號線16分鐘到弘益大學站➡️走路 約7分鐘］" },
+{ title: "豐川鰻魚", link: "https://naver.me/5dANXAoR", note: "🈺 11.5-21.5\n東西太多可以先回民宿放東西再去吃", move: "［走路 約5分鐘］" },
+{ title: "弘大Style民宿", link: "https://naver.me/GGCbmrVm", note: "" }
+],
+3: [
+{ move: "［走路 約6分鐘到弘益大學站➡️地鐵27分鐘到聖水站➡️走路 約10分鐘］" },
+{ title: "Standard Bread Seongsu", link: "https://naver.me/xBMFQDGI", note: "🈺 09-21\n先用catch table候位\n奶油布丁法式吐司 松露蘑菇濃湯", move: "［走路 約2分鐘］" },
+{ title: "聖水洞", note: "從nyunyu開始逛\n聖水洞逛街地圖：https://naver.me/GnRfq65I", move: "［地鐵2號線 7分鐘到龍頭站➡️走路 約10分鐘 / 計程車 約11分鐘］" },
+{ title: "馬場畜產品市場", link: "https://naver.me/5M5O8PKS", note: "攻略：https://huannntravel.com/majangdong/", move: "［計程車 約11分鐘］" },
+{ title: "Rafre Fruit Seongsu", link: "https://naver.me/GEilf9XO", note: "草莓蛋糕 預約15:30" },
+{ title: "首爾林、聖水洞", note: "聖水洞逛街地圖：https://naver.me/GnRfq65I", move: "［地鐵2號線10分鐘到東大門歷史文化公園站➡️轉4號線3分鐘到惠化站➡️走路 約4分鐘］" },
+{ title: "Gobongdang Hyehwa大學路總店", link: "https://naver.me/xGFhxnNV", note: "🈺 11.5-22.5\n洋釀排骨、黃豆烤年糕、香蕉瑪格麗", move: "［走路 約4分鐘到惠化站➡️地鐵4號線3分鐘到東大門歷史文化公園站➡️轉2號線16分鐘到弘益大學站➡️走路 約6分鐘］" },
+{ title: "弘大Style民宿", link: "https://naver.me/GGCbmrVm", note: "" }
+],
+4: [
+{ move: "［走路 約6分鐘到弘益大學站➡️地鐵2號線12分鐘到乙支路三街站➡️轉3號線3分鐘到安國站➡️走路 約6分鐘］" },
+{ title: "London bagel museum", link: "https://naver.me/FqZxL5Og", note: "🈺 08-18\n7:30要到登記內用 8:00開始\n來不及就改外帶\n蔥奶油乳酪貝果 藍莓貝果 松露蘑菇濃湯", move: "［走路 約6分鐘到安國站➡️地鐵3號線1分鐘到景福宮站➡️走路 約1分鐘］" },
+{ title: "Yes韓服", link: "https://naver.me/Gq90tzka", note: "預約9:00\n韓服租借共3小時", move: "［走路 約7分鐘］" },
+{ title: "景福宮", link: "https://naver.me/xXwv3JBD", note: "參觀", move: "［走路 約7分鐘］" },
+{ title: "Yes韓服 (歸還)", link: "https://naver.me/Gq90tzka", note: "韓服歸還", move: "［走路 約1分鐘到景福宮站➡️地鐵3號線1分鐘到安國站➡️走路 約3分鐘］" },
+{ title: "Artist bakery", link: "https://naver.me/xGFhxRUc", note: "🈺 07.5-20\nCatch table預約外帶", move: "［走路 約3分鐘到安國站➡️地鐵3號線1分鐘到鐘路三街站➡️走路 約4分鐘］" },
+{ title: "將軍牡蠣菜包飯", link: "https://naver.me/Gsopd9vk", note: "🈺 11.5-23", move: "［走路 約11分鐘］" },
+{ title: "廣藏市場", link: "https://naver.me/531Iw0WG", note: "富信生牛肉生章魚 潮牌一條街 棉被", move: "［走路 約6分鐘］" },
+{ title: "Gyerim", link: "https://naver.me/FnVxTjiB", note: "🈺 11.5-20.5", move: "［走路 約10分鐘到乙支路四街站➡️地鐵2號線14分鐘到弘益大學站➡️走路 約6分鐘］" },
+{ title: "弘大Style民宿", link: "https://naver.me/GGCbmrVm", note: "" }
+],
+5: [
+{ move: "［走路 約11分鐘］" },
+{ title: "弘益大學入口站4號出口", link: "https://naver.me/FTMiVroN", note: "南怡島+滑雪一日遊\n07:10 集合 / 07:20 出發\n09:30 南怡島\n13:30 滑雪租借\n14:00 教學 / 17:00 結束", move: "➡️ 弘大 ［地鐵2號線2分鐘到新村站➡️走路 約5分鐘］" },
+{ title: "Sosinisso新村總店", link: "https://naver.me/x9zS2ZIx", note: "🈺 12-21", move: "［走路 約24分鐘/計程車 約4分鐘］" },
+{ title: "梨花女子大學", link: "https://naver.me/GXgnvuTE", note: "校園", move: "［走路 約9分鐘］" },
+{ title: "emart", link: "https://naver.me/5gYaKc8X", note: "採買", move: "［走路 約7分鐘到梨花女子大學站➡️地鐵2號線3分鐘到弘益大學站➡️走路 約6分鐘］" },
+{ title: "弘大Style民宿", link: "https://naver.me/GGCbmrVm", note: "" }
+],
+6: [
+{ move: "［走路 約6分鐘］" },
+{ title: "Bana浓缩 弘大十字路口店", link: "https://naver.me/FNIpEEG1", note: "早晨咖啡", move: "［計程車 約7分鐘］" },
+{ title: "Ottel Deu Kkutteu", link: "https://naver.me/F4L4qWlO", note: "🈺 11-19", move: "［走路 約2分鐘］" },
+{ title: "50页面延南", link: "https://naver.me/5UTKXXQT", note: "🈺 11-23", move: "［走路 約7分鐘］" },
+{ title: "弘大逛街", note: "從AK PLAZA開始逛\n地圖：https://naver.me/FdofjQlh\n17:00吃晚餐", move: "➡️ 豬Subaek弘大直營店" },
+{ title: "豬Subaek弘大直營店", link: "https://naver.me/Ge4SgNoe", note: "🈺 24hr", move: "［走路 約10分鐘］" },
+{ title: "弘大Style民宿 (拿行李)", link: "https://naver.me/GGCbmrVm", note: "拿行李\n交通參考：https://www.bigfang.tw/blog/post/arex-hongdae-to-incheon", move: "［AREX普通車 約52分鐘］" },
+{ title: "仁川機場", note: "抵達機場" }
+]
+};
+
+function switchDay(day) {
+const content = document.getElementById('app-content');
+const tabs = document.querySelectorAll('.day-tab');
+tabs.forEach((tab, i) => i + 1 === day ? tab.classList.add('active') : tab.classList.remove('active'));
+
+let html = '';
+tripData[day].forEach(item => {
+if (!item.title && item.move) {
+html += `<div class="flex flex-col items-center py-2"><div class="w-px h-6 border-l border-gray-300"></div><span class="text-[10px] text-gray-400 font-bold my-2 px-4 text-center">${item.move}</span><div class="w-px h-6 border-l border-gray-300"></div></div>`;
+} else {
+html += `
+<div class="bg-white p-5 rounded-3xl korean-shadow mb-3 border border-gray-50 flex justify-between items-center transition-all" onclick="openModal('${item.title}', '${(item.note || "").replace(/\n/g, "\\n")}')">
+<div class="flex-1 pr-4">
+<h3 class="font-bold text-gray-800 text-sm tracking-tight">${item.title}</h3>
+${item.note ? '<span class="text-[9px] text-blue-400 font-bold mt-1 inline-block tracking-tighter">詳細說明</span>' : ''}
+</div>
+<div class="flex gap-2">
+${item.link ? `<a href="${item.link}" target="_blank" class="w-9 h-9 bg-gray-50 rounded-xl flex items-center justify-center text-gray-400 border border-gray-100" onclick="event.stopPropagation()"><i class="fas fa-location-arrow text-[10px]"></i></a>` : ''}
+<div class="w-9 h-9 bg-gray-900 text-white rounded-xl flex items-center justify-center text-[10px]"><i class="fas fa-info"></i></div>
+</div>
+</div>
+`;
+if (item.move) {
+html += `<div class="flex flex-col items-center py-1"><div class="w-px h-6 border-l border-gray-300"></div><span class="text-[10px] text-gray-400 font-bold my-1 px-4 text-center">${item.move}</span><div class="w-px h-6 border-l border-gray-300"></div></div>`;
+}
+}
+});
+content.innerHTML = html;
+window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function openModal(title, note) {
+if (!note) return;
+document.getElementById('modal-title').innerText = title;
+document.getElementById('modal-desc').innerText = note;
+document.getElementById('modal').classList.remove('hidden');
+}
+
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+window.onload = () => switchDay(1);
+</script>
+</body>
+</html>
